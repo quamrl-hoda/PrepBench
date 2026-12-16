@@ -12,6 +12,17 @@ export const serverEnv = {
   mongodbUri: readOptional("MONGODB_URI"),
 } as const;
 
+/** Judge0 credentials stay on the server. A missing URL means execution is not configured. */
+export function getJudge0Config(): { url: string; apiKey?: string; apiHost?: string } | null {
+  const url = readOptional("JUDGE0_API_URL");
+  if (!url) return null;
+  return {
+    url: url.replace(/\/$/, ""),
+    apiKey: readOptional("JUDGE0_API_KEY"),
+    apiHost: readOptional("JUDGE0_API_HOST"),
+  };
+}
+
 /** Variables safe to reference from client components (NEXT_PUBLIC_*). */
 export const publicEnv = {
   appUrl: readOptional("NEXT_PUBLIC_APP_URL") ?? "http://localhost:3000",
