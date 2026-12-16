@@ -49,7 +49,7 @@ export function SubjectOverview({ subject }: { subject: SubjectDetail }) {
           {subject.hasCurriculum ? (
             <ol className="mt-6 space-y-6">
               {subject.modules.map((module) => (
-                <li key={module.id} className="rounded-xl border border-border bg-card p-5">
+                <li id={`module-${module.slug}`} key={module.id} className="rounded-xl border border-border bg-card p-5">
                   <h3 className="font-semibold">
                     {module.order}. {module.title}
                   </h3>

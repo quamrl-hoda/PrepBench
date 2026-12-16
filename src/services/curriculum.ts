@@ -15,6 +15,7 @@ import {
   listSubjects,
   listTopicsForModule,
 } from "@/services/curriculum-query";
+import { normalizeLessonBody } from "@/lib/lesson-body";
 import type {
   CurriculumSnapshot,
   CurriculumSourceName,
@@ -25,10 +26,6 @@ export type CurriculumBundle = {
   source: CurriculumSourceName;
   snapshot: CurriculumSnapshot;
 };
-
-function asRecord(value: unknown): Record<string, unknown> {
-  return value as Record<string, unknown>;
-}
 
 async function loadDatabaseSnapshot(): Promise<CurriculumSnapshot> {
   await connectToDatabase();
@@ -102,19 +99,9 @@ async function loadDatabaseSnapshot(): Promise<CurriculumSnapshot> {
     lessons: lessons.flatMap((lesson) => {
       const key = topicKeyById.get(String(lesson.topicId));
       if (!key?.subjectSlug) return [];
-      const record = asRecord(lesson);
-      return [
-        {
-          subjectSlug: key.subjectSlug,
-          topicSlug: key.topicSlug,
-          introduction: String(record.introduction ?? ""),
-          theorySections: (record.theorySections as CurriculumSnapshot["lessons"][number]["theorySections"]) ?? [],
-          codeExamples: (record.codeExamples as CurriculumSnapshot["lessons"][number]["codeExamples"]) ?? [],
-          realWorldExamples:
-            (record.realWorldExamples as CurriculumSnapshot["lessons"][number]["realWorldExamples"]) ?? [],
-          keyTakeaways: (record.keyTakeaways as string[]) ?? [],
-        },
-      ];
+      const body = normalizeLessonBody(lesson);
+      if (!body) return [];
+      return [{ subjectSlug: key.subjectSlug, topicSlug: key.topicSlug, ...body }];
     }),
   };
 }

@@ -25,11 +25,7 @@ async function SubjectPageBody({ params }: { params: Promise<{ subjectSlug: stri
   return <SubjectOverview subject={result.data} />;
 }
 
-export default async function LearnSubjectPage({ params }: Props) {
-  const { subjectSlug } = await params;
-  const known = getCurriculumSnapshot().subjects.some((subject) => subject.slug === subjectSlug);
-  if (!known) notFound();
-
+export default function LearnSubjectPage({ params }: Props) {
   return (
     <Suspense
       fallback={<div className="p-12 text-sm text-muted-foreground">Loading subject…</div>}

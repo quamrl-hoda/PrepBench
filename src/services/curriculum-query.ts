@@ -12,6 +12,7 @@ import type {
   TopicDetail,
   TopicRecord,
 } from "@/types/curriculum";
+import { normalizeLessonBody } from "@/lib/lesson-body";
 
 function escapeRegex(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -229,13 +230,7 @@ function lessonFor(snapshot: CurriculumSnapshot, subjectSlug: string, topicSlug:
     (item) => item.subjectSlug === subjectSlug && item.topicSlug === topicSlug,
   );
   if (!lesson) return null;
-  return {
-    introduction: lesson.introduction,
-    theorySections: lesson.theorySections,
-    codeExamples: lesson.codeExamples,
-    realWorldExamples: lesson.realWorldExamples,
-    keyTakeaways: lesson.keyTakeaways,
-  };
+  return normalizeLessonBody(lesson);
 }
 
 export function getTopic(
@@ -262,6 +257,7 @@ export function getTopic(
   return {
     subjectSlug: subject.slug,
     subjectTitle: subject.title,
+    subjectDescription: subject.description,
     moduleSlug: syllabusModule.slug,
     moduleTitle: syllabusModule.title,
     topic: {

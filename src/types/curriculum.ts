@@ -2,9 +2,14 @@ export type PublishStatus = "draft" | "published";
 
 export type Difficulty = "beginner" | "intermediate" | "advanced";
 
+export type ContentLevel = "beginner" | "intermediate" | "advanced";
+
+export type LessonDepth = "full" | "concise";
+
 export type TheorySection = {
   heading: string;
   body: string;
+  level?: ContentLevel;
 };
 
 export type CodeExample = {
@@ -12,6 +17,8 @@ export type CodeExample = {
   language: string;
   code: string;
   explanation: string;
+  expectedOutput?: string;
+  steps?: string[];
 };
 
 export type RealWorldExample = {
@@ -19,12 +26,38 @@ export type RealWorldExample = {
   body: string;
 };
 
+export type LessonMistake = {
+  title: string;
+  body: string;
+};
+
+export type LessonQuestionKind = "conceptual" | "interview";
+
+export type LessonQuestion = {
+  prompt: string;
+  kind: LessonQuestionKind;
+  answer: string;
+};
+
+export type LessonRevision = {
+  definition: string;
+  concepts: string[];
+  syntax?: string;
+  summary: string;
+  points: string[];
+};
+
 export type LessonBody = {
   introduction: string;
   theorySections: TheorySection[];
   codeExamples: CodeExample[];
   realWorldExamples: RealWorldExample[];
+  commonMistakes: LessonMistake[];
+  bestPractices: string[];
   keyTakeaways: string[];
+  revision: LessonRevision | null;
+  questions: LessonQuestion[];
+  depth: LessonDepth;
 };
 
 export type CategoryRecord = {
@@ -163,6 +196,7 @@ export type SubjectDetail = SubjectListItem & {
 export type TopicDetail = {
   subjectSlug: string;
   subjectTitle: string;
+  subjectDescription: string;
   moduleSlug: string;
   moduleTitle: string;
   topic: SyllabusTopic;

@@ -31,6 +31,11 @@ function topic(
         : [],
       realWorldExamples: [{ title: exampleTitle, body: exampleBody }],
       keyTakeaways: takeaways,
+      commonMistakes: [],
+      bestPractices: [],
+      revision: null,
+      questions: [],
+      depth: "concise",
     },
   };
 }

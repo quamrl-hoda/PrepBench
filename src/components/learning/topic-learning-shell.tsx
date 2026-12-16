@@ -1,20 +1,17 @@
 "use client";
 
-import {
-  ArrowLeft,
-  ArrowRight,
-  BookMarked,
-  CheckCircle2,
-  FileQuestion,
-  ListTree,
-  StickyNote,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, Bookmark, BookMarked, CheckCircle2, FileQuestion, ListTree, StickyNote } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState } from "react";
 
+import { LessonDocument } from "@/components/learning/lesson-document";
+import { NotesPanel } from "@/components/learning/notes-panel";
+import { QuestionsPanel } from "@/components/learning/questions-panel";
+import { RevisionPanel } from "@/components/learning/revision-panel";
 import { SyllabusSidebar } from "@/components/learning/syllabus-sidebar";
-import { FormattedText } from "@/components/shared/formatted-text";
+import { ThemeToggle } from "@/components/shared/theme-toggle";
+import { Badge } from "@/components/ui/badge";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -24,19 +21,17 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { useBookmarks, useCompletedTopics, useReadingPrefs, useRecentTopics } from "@/hooks/use-learning-store";
+import { bookmarkId } from "@/lib/learning-storage";
+import { completionId, completionStats, flattenTopics, topicNeighbors } from "@/lib/learning-progress";
+import { cn } from "@/lib/utils";
 import type { LessonBody, SyllabusModule } from "@/types/curriculum";
-
-const COMPLETED_KEY = "prepbench.completedTopics";
 
 export type LearningTopicModel = {
   subjectSlug: string;
   subjectTitle: string;
+  subjectDescription: string;
   moduleCount: number;
   topicCount: number;
   overviewHref: string;
@@ -44,75 +39,73 @@ export type LearningTopicModel = {
   topicSlug: string;
   topicTitle: string;
   moduleTitle: string;
+  moduleSlug: string;
   estimatedMinutes: number;
   description: string;
   difficulty?: string;
+  objectives: string[];
   lesson: LessonBody | null;
-  plainContent?: string;
 };
 
-const completionListeners = new Set<() => void>();
-
-function readCompletedRaw(): string {
-  try {
-    return window.localStorage.getItem(COMPLETED_KEY) ?? "[]";
-  } catch {
-    return "[]";
-  }
-}
-
-function subscribeCompleted(listener: () => void) {
-  completionListeners.add(listener);
-  return () => completionListeners.delete(listener);
-}
-
-function parseCompleted(raw: string): Set<string> {
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return new Set();
-    return new Set(parsed.filter((item): item is string => typeof item === "string"));
-  } catch {
-    return new Set();
-  }
-}
-
-function writeCompleted(ids: Set<string>) {
-  window.localStorage.setItem(COMPLETED_KEY, JSON.stringify([...ids]));
-  completionListeners.forEach((listener) => listener());
-}
+const fontClass = {
+  sm: "text-[0.95rem]",
+  md: "text-base",
+  lg: "text-lg",
+};
 
 export function TopicLearningShell({ model }: { model: LearningTopicModel }) {
   const router = useRouter();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const completedRaw = useSyncExternalStore(subscribeCompleted, readCompletedRaw, () => "[]");
-  const completedIds = useMemo(() => parseCompleted(completedRaw), [completedRaw]);
   const [panel, setPanel] = useState<"content" | "notes" | "revise" | "questions">("content");
+  const { ids, mark, unmark } = useCompletedTopics();
+  const { bookmarks, toggle: toggleBookmark } = useBookmarks();
+  const { prefs, setFontScale } = useReadingPrefs();
+  const { visit } = useRecentTopics();
+  const completedIds = useMemo(() => new Set(ids), [ids]);
 
-  const flat = useMemo(
-    () => model.modules.flatMap((module) => module.topics),
-    [model.modules],
+  const flat = useMemo(() => flattenTopics(model.modules), [model.modules]);
+  const neighbors = topicNeighbors(flat, model.topicSlug);
+  const progress = completionStats(
+    model.subjectSlug,
+    flat.map((topic) => topic.slug),
+    completedIds,
   );
-  const index = flat.findIndex((topic) => topic.slug === model.topicSlug);
-  const prev = index > 0 ? flat[index - 1] : undefined;
-  const next = index >= 0 && index < flat.length - 1 ? flat[index + 1] : undefined;
-  const completionId = `${model.subjectSlug}:${model.topicSlug}`;
+  const currentId = completionId(model.subjectSlug, model.topicSlug);
+  const completed = completedIds.has(currentId);
+  const topicBookmarkId = bookmarkId("topic", model.subjectSlug, model.topicSlug);
+  const topicSaved = bookmarks.some((bookmark) => bookmark.id === topicBookmarkId);
 
-  const markCompleted = () => {
-    const nextIds = new Set(completedIds);
-    nextIds.add(completionId);
-    writeCompleted(nextIds);
+  useEffect(() => {
+    visit({
+      subjectSlug: model.subjectSlug,
+      topicSlug: model.topicSlug,
+      title: model.topicTitle,
+      href: `/learn/${model.subjectSlug}/${model.topicSlug}`,
+      visitedAt: new Date().toISOString(),
+    });
+  }, [model.subjectSlug, model.topicSlug, model.topicTitle, visit]);
+
+  const go = (slug: string) => {
+    setMobileOpen(false);
+    router.push(`/learn/${model.subjectSlug}/${slug}`);
   };
 
   const sidebar = (embedded: boolean) => (
     <SyllabusSidebar
       subjectName={model.subjectTitle}
+      subjectDescription={model.subjectDescription}
       moduleCount={model.moduleCount}
       topicCount={model.topicCount}
+      progressPercent={progress.percent}
+      completedCount={progress.done}
       modules={model.modules}
       activeTopicSlug={model.topicSlug}
       completedIds={completedIds}
       subjectSlug={model.subjectSlug}
+      overviewHref={model.overviewHref}
+      bookmarks={bookmarks}
+      onToggleBookmark={toggleBookmark}
       collapsed={sidebarCollapsed}
       onToggleCollapsed={() => setSidebarCollapsed((value) => !value)}
       embedded={embedded}
@@ -120,12 +113,12 @@ export function TopicLearningShell({ model }: { model: LearningTopicModel }) {
   );
 
   return (
-    <div className="flex min-h-[calc(100vh-4rem)] flex-1 flex-col lg:flex-row">
+    <div className="flex min-h-[calc(100dvh-4rem-1px)] w-full min-w-0 flex-col bg-background lg:h-[calc(100dvh-4rem-1px)] lg:flex-none lg:flex-row lg:overflow-hidden">
       <div className="flex items-center justify-between gap-3 border-b border-border bg-muted/20 px-4 py-3 lg:hidden">
-        <div>
-          <p className="text-sm font-semibold leading-tight">{model.subjectTitle}</p>
+        <div className="min-w-0">
+          <p className="truncate text-sm font-semibold leading-tight">{model.subjectTitle}</p>
           <p className="text-xs text-muted-foreground">
-            {model.moduleCount} modules · {model.topicCount} topics
+            {progress.percent}% · {model.moduleCount} modules · {model.topicCount} topics
           </p>
         </div>
         <Button type="button" size="sm" variant="outline" onClick={() => setMobileOpen(true)}>
@@ -135,18 +128,18 @@ export function TopicLearningShell({ model }: { model: LearningTopicModel }) {
       </div>
 
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-        <SheetContent side="left" className="w-[min(100vw-2rem,22rem)] p-0">
+        <SheetContent side="left" className="w-[min(100vw-1rem,22rem)] gap-0 p-0">
           <SheetHeader className="sr-only">
-            <SheetTitle>Syllabus</SheetTitle>
+            <SheetTitle>{model.subjectTitle} syllabus</SheetTitle>
           </SheetHeader>
-          <div onClick={() => setMobileOpen(false)}>{sidebar(true)}</div>
+          {sidebar(true)}
         </SheetContent>
       </Sheet>
 
-      <div className="hidden lg:block">{sidebar(false)}</div>
+      {sidebar(false)}
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="border-b border-border bg-card/50 px-4 py-4 sm:px-6">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden lg:overflow-y-auto">
+        <header className="border-b border-border bg-card/60 px-4 py-4 sm:px-8">
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem>
@@ -162,14 +155,21 @@ export function TopicLearningShell({ model }: { model: LearningTopicModel }) {
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
-          <h1 className="mt-3 font-heading text-2xl font-semibold tracking-tight">
-            {model.topicTitle}
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            {model.moduleTitle}
-            {model.difficulty ? ` · ${model.difficulty}` : ""} · {model.estimatedMinutes} min
-          </p>
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h1 className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">{model.topicTitle}</h1>
+              <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                <span>{model.moduleTitle}</span>
+                {model.difficulty ? (
+                  <Badge variant="outline" className="capitalize">
+                    {model.difficulty}
+                  </Badge>
+                ) : null}
+                <span>{model.estimatedMinutes} min read</span>
+              </div>
+            </div>
+          </div>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
             <Button type="button" size="sm" variant={panel === "content" ? "default" : "outline"} onClick={() => setPanel("content")}>
               Lesson
             </Button>
@@ -182,114 +182,115 @@ export function TopicLearningShell({ model }: { model: LearningTopicModel }) {
             <Button type="button" size="sm" variant={panel === "questions" ? "default" : "outline"} onClick={() => setPanel("questions")}>
               <FileQuestion className="size-4" /> Questions
             </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={topicSaved ? "default" : "outline"}
+              aria-pressed={topicSaved}
+              onClick={() =>
+                toggleBookmark({
+                  id: topicBookmarkId,
+                  type: "topic",
+                  title: model.topicTitle,
+                  href: `/learn/${model.subjectSlug}/${model.topicSlug}`,
+                  subjectSlug: model.subjectSlug,
+                  topicSlug: model.topicSlug,
+                  savedAt: new Date().toISOString(),
+                })
+              }
+            >
+              <Bookmark className={topicSaved ? "size-4 fill-current" : "size-4"} />
+              {topicSaved ? "Bookmarked" : "Bookmark"}
+            </Button>
+            <div className="ml-auto flex items-center gap-1">
+              {(["sm", "md", "lg"] as const).map((scale) => (
+                <button
+                  key={scale}
+                  type="button"
+                  className={cn(
+                    "rounded-md px-2 py-1 text-xs font-medium uppercase",
+                    prefs.fontScale === scale ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted",
+                  )}
+                  aria-pressed={prefs.fontScale === scale}
+                  onClick={() => setFontScale(scale)}
+                >
+                  {scale === "sm" ? "A-" : scale === "md" ? "A" : "A+"}
+                </button>
+              ))}
+              <ThemeToggle />
+            </div>
           </div>
         </header>
 
-        <article className="flex-1 px-4 py-6 sm:px-8">
-          {panel === "content" && model.lesson ? <LessonBodyView lesson={model.lesson} /> : null}
+        <article className={cn("min-w-0 flex-1 overflow-x-hidden px-4 py-6 sm:px-8", fontClass[prefs.fontScale])}>
+          {panel === "content" && model.lesson ? (
+            <LessonDocument
+              lesson={model.lesson}
+              objectives={model.objectives}
+              subjectSlug={model.subjectSlug}
+              topicSlug={model.topicSlug}
+              bookmarks={bookmarks}
+              onToggleBookmark={toggleBookmark}
+            />
+          ) : null}
           {panel === "content" && !model.lesson ? (
-            <div className="max-w-3xl space-y-4">
+            <div className="max-w-3xl space-y-3">
               <p className="text-lg text-muted-foreground">{model.description}</p>
-              {model.plainContent ? (
-                <p className="leading-relaxed text-foreground">
-                  <FormattedText text={model.plainContent} />
-                </p>
-              ) : null}
+              <p className="text-sm text-muted-foreground">A lesson is not published for this topic yet.</p>
             </div>
           ) : null}
-          {panel === "notes" && (
-            <p className="max-w-2xl text-muted-foreground">
-              Notes stay in this browser for now. Open the{" "}
-              <Link href="/notes" className="font-medium text-primary hover:underline">
-                notes library
-              </Link>{" "}
-              for the saved list from earlier phases.
-            </p>
-          )}
-          {panel === "revise" && (
-            <ul className="max-w-2xl list-disc space-y-2 pl-5 text-muted-foreground">
-              {(model.lesson?.keyTakeaways ?? ["Restate the idea in one sentence.", "Name one example."]).map(
-                (item) => (
-                  <li key={item}>{item}</li>
-                ),
-              )}
-            </ul>
-          )}
-          {panel === "questions" && (
-            <p className="text-muted-foreground">
-              Checkpoint questions are not part of this curriculum release. Practice sets live on{" "}
-              <Link href="/practice" className="font-medium text-primary hover:underline">
-                Practice
-              </Link>
-              .
-            </p>
-          )}
+          {panel === "notes" ? (
+            <NotesPanel
+              subjectSlug={model.subjectSlug}
+              topicSlug={model.topicSlug}
+              subjectTitle={model.subjectTitle}
+              topicTitle={model.topicTitle}
+            />
+          ) : null}
+          {panel === "revise" ? <RevisionPanel lesson={model.lesson} /> : null}
+          {panel === "questions" ? <QuestionsPanel questions={model.lesson?.questions ?? []} /> : null}
         </article>
 
-        <footer className="flex flex-col gap-3 border-t border-border bg-muted/20 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <div className="flex gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={!prev}
-              onClick={() => prev && router.push(`/learn/${model.subjectSlug}/${prev.slug}`)}
-            >
-              <ArrowLeft className="size-4" /> Previous
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={!next}
-              onClick={() => next && router.push(`/learn/${model.subjectSlug}/${next.slug}`)}
-            >
-              Next <ArrowRight className="size-4" />
-            </Button>
+        <footer className="sticky bottom-0 z-10 flex flex-col gap-3 border-t border-border bg-background/95 px-4 py-4 backdrop-blur sm:px-8">
+          {neighbors.isLast ? (
+            <p className="text-sm text-muted-foreground">
+              This is the last published topic in {model.subjectTitle}.
+              {progress.percent === 100 ? " Every published topic is marked complete in this browser." : ""}
+            </p>
+          ) : null}
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex gap-2">
+              <Button type="button" variant="outline" disabled={!neighbors.previous} onClick={() => neighbors.previous && go(neighbors.previous.slug)}>
+                <ArrowLeft className="size-4" /> Previous
+              </Button>
+              <Button type="button" variant="outline" disabled={!neighbors.next} onClick={() => neighbors.next && go(neighbors.next.slug)}>
+                Next <ArrowRight className="size-4" />
+              </Button>
+            </div>
+            <div className="flex gap-2">
+              {completed ? (
+                <Button type="button" variant="ghost" onClick={() => unmark(currentId)}>
+                  Mark incomplete
+                </Button>
+              ) : null}
+              <Button type="button" onClick={() => (completed ? undefined : mark(currentId))} disabled={completed}>
+                <CheckCircle2 className="size-4" />
+                {completed ? "Completed" : "Mark as completed"}
+              </Button>
+            </div>
           </div>
-          <Button type="button" onClick={markCompleted}>
-            <CheckCircle2 className="size-4" />
-            {completedIds.has(completionId) ? "Completed" : "Mark as completed"}
-          </Button>
+          <p className="text-xs text-muted-foreground">
+            <Link href="/notes" className="font-medium text-primary hover:underline">
+              Notes
+            </Link>
+            {" · "}
+            <Link href="/bookmarks" className="font-medium text-primary hover:underline">
+              Bookmarks
+            </Link>
+            {" · saved in this browser"}
+          </p>
         </footer>
       </div>
-    </div>
-  );
-}
-
-function LessonBodyView({ lesson }: { lesson: LessonBody }) {
-  return (
-    <div className="max-w-3xl space-y-8">
-      <p className="text-lg leading-relaxed">{lesson.introduction}</p>
-      {lesson.theorySections.map((section) => (
-        <section key={section.heading}>
-          <h2 className="font-heading text-xl font-semibold">{section.heading}</h2>
-          <p className="mt-2 leading-relaxed text-muted-foreground">
-            <FormattedText text={section.body} />
-          </p>
-        </section>
-      ))}
-      {lesson.codeExamples.map((example) => (
-        <section key={example.title}>
-          <h2 className="font-heading text-xl font-semibold">{example.title}</h2>
-          <pre className="mt-3 overflow-x-auto rounded-xl bg-muted p-4 text-sm">
-            <code>{example.code}</code>
-          </pre>
-          <p className="mt-2 text-sm text-muted-foreground">{example.explanation}</p>
-        </section>
-      ))}
-      {lesson.realWorldExamples.map((example) => (
-        <section key={example.title}>
-          <h2 className="font-heading text-xl font-semibold">{example.title}</h2>
-          <p className="mt-2 leading-relaxed text-muted-foreground">{example.body}</p>
-        </section>
-      ))}
-      <section>
-        <h2 className="font-heading text-xl font-semibold">Key takeaways</h2>
-        <ul className="mt-3 list-disc space-y-2 pl-5 text-muted-foreground">
-          {lesson.keyTakeaways.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-      </section>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { categories, subjects } from "@/data/curriculum/catalog";
 import { dsaSyllabus } from "@/data/curriculum/dsa";
 import { javaSyllabus } from "@/data/curriculum/java";
+import { foundationLessons } from "@/data/curriculum/lessons";
 import { pythonSyllabus } from "@/data/curriculum/python";
 import { sqlSyllabus } from "@/data/curriculum/sql";
 import type { CurriculumSnapshot } from "@/types/curriculum";
@@ -9,12 +10,24 @@ import { curriculumSnapshotSchema } from "@/validations/curriculum";
 const syllabi = [pythonSyllabus, javaSyllabus, sqlSyllabus, dsaSyllabus];
 
 export function getCurriculumSnapshot(): CurriculumSnapshot {
-  const snapshot: CurriculumSnapshot = {
+  const lessons = syllabi.flatMap((syllabus) => syllabus.lessons).map((lesson) => {
+    const full = foundationLessons[`${lesson.subjectSlug}:${lesson.topicSlug}`];
+    if (!full) return lesson;
+    return { ...full, subjectSlug: lesson.subjectSlug, topicSlug: lesson.topicSlug };
+  });
+
+  for (const key of Object.keys(foundationLessons)) {
+    if (!lessons.some((lesson) => `${lesson.subjectSlug}:${lesson.topicSlug}` === key)) {
+      throw new Error(`Foundation lesson ${key} does not match a topic`);
+    }
+  }
+
+  const snapshot = {
     categories,
     subjects,
     modules: syllabi.flatMap((syllabus) => syllabus.modules),
     topics: syllabi.flatMap((syllabus) => syllabus.topics),
-    lessons: syllabi.flatMap((syllabus) => syllabus.lessons),
+    lessons,
   };
 
   const parsed = curriculumSnapshotSchema.safeParse(snapshot);
@@ -23,8 +36,9 @@ export function getCurriculumSnapshot(): CurriculumSnapshot {
     throw new Error(`Curriculum snapshot is invalid: ${issue?.path.join(".")} ${issue?.message}`);
   }
 
-  assertUnique(snapshot);
-  return snapshot;
+  const data = parsed.data as CurriculumSnapshot;
+  assertUnique(data);
+  return data;
 }
 
 function assertUnique(snapshot: CurriculumSnapshot): void {

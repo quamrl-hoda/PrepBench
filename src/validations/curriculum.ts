@@ -10,6 +10,8 @@ const slugSchema = z
   .max(80)
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use a lowercase slug.");
 
+const lessonLevelSchema = z.enum(["beginner", "intermediate", "advanced"]);
+
 const lessonBodySchema = z.object({
   introduction: z.string().trim().min(1),
   theorySections: z
@@ -17,6 +19,7 @@ const lessonBodySchema = z.object({
       z.object({
         heading: z.string().trim().min(1),
         body: z.string().trim().min(1),
+        level: lessonLevelSchema.optional(),
       }),
     )
     .min(1),
@@ -26,6 +29,8 @@ const lessonBodySchema = z.object({
       language: z.string().trim().min(1),
       code: z.string().min(1),
       explanation: z.string().trim().min(1),
+      expectedOutput: z.string().trim().min(1).optional(),
+      steps: z.array(z.string().trim().min(1)).optional(),
     }),
   ),
   realWorldExamples: z
@@ -36,7 +41,36 @@ const lessonBodySchema = z.object({
       }),
     )
     .min(1),
+  commonMistakes: z
+    .array(
+      z.object({
+        title: z.string().trim().min(1),
+        body: z.string().trim().min(1),
+      }),
+    )
+    .default([]),
+  bestPractices: z.array(z.string().trim().min(1)).default([]),
   keyTakeaways: z.array(z.string().trim().min(1)).min(1),
+  revision: z
+    .object({
+      definition: z.string().trim().min(1),
+      concepts: z.array(z.string().trim().min(1)).min(1),
+      syntax: z.string().trim().min(1).optional(),
+      summary: z.string().trim().min(1),
+      points: z.array(z.string().trim().min(1)).min(1),
+    })
+    .nullable()
+    .default(null),
+  questions: z
+    .array(
+      z.object({
+        prompt: z.string().trim().min(1),
+        kind: z.enum(["conceptual", "interview"]),
+        answer: z.string().trim().min(1),
+      }),
+    )
+    .default([]),
+  depth: z.enum(["full", "concise"]).default("concise"),
 });
 
 export const categoryRecordSchema = z.object({

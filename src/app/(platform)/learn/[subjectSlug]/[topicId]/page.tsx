@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { LessonSkeleton } from "@/components/learning/lesson-skeleton";
 import {
   TopicLearningShell,
   type LearningTopicModel,
@@ -45,6 +46,7 @@ function fromCurriculum(detail: TopicDetail): LearningTopicModel {
   return {
     subjectSlug: detail.subjectSlug,
     subjectTitle: detail.subjectTitle,
+    subjectDescription: detail.subjectDescription,
     moduleCount: detail.moduleCount,
     topicCount: detail.topicCount,
     overviewHref: `/learn/${detail.subjectSlug}`,
@@ -52,9 +54,11 @@ function fromCurriculum(detail: TopicDetail): LearningTopicModel {
     topicSlug: detail.topic.slug,
     topicTitle: detail.topic.title,
     moduleTitle: detail.moduleTitle,
+    moduleSlug: detail.moduleSlug,
     estimatedMinutes: detail.topic.estimatedMinutes,
     description: detail.topic.description,
     difficulty: detail.topic.difficulty,
+    objectives: detail.topic.learningObjectives,
     lesson: detail.lesson,
   };
 }
@@ -82,6 +86,7 @@ function fromMock(subject: Subject, topic: Topic, moduleTitle: string): Learning
   return {
     subjectSlug: subject.slug,
     subjectTitle: subject.name,
+    subjectDescription: subject.description,
     moduleCount: subject.moduleCount,
     topicCount,
     overviewHref: `/subjects/${subject.slug}`,
@@ -89,11 +94,12 @@ function fromMock(subject: Subject, topic: Topic, moduleTitle: string): Learning
     topicSlug: topic.id,
     topicTitle: topic.title,
     moduleTitle,
+    moduleSlug: moduleTitle,
     estimatedMinutes: topic.durationMinutes,
     description: topic.summary,
     difficulty: subject.difficulty,
+    objectives: [],
     lesson: null,
-    plainContent: topic.content,
   };
 }
 
@@ -121,16 +127,10 @@ async function LearnTopicBody({ params }: { params: Promise<{ subjectSlug: strin
   return <TopicLearningShell model={fromMock(match.subject, match.topic, match.moduleTitle)} />;
 }
 
-export default async function LearnTopicPage({ params }: Props) {
-  const { subjectSlug, topicId } = await params;
-  const bundled = getCurriculumSnapshot().topics.some(
-    (topic) => topic.subjectSlug === subjectSlug && topic.slug === topicId,
-  );
-  if (!bundled && !mockMatch(subjectSlug, topicId)) notFound();
-
+export default function LearnTopicPage({ params }: Props) {
   return (
-    <main className="flex flex-1 flex-col">
-      <Suspense fallback={<div className="p-12 text-sm text-muted-foreground">Loading lesson…</div>}>
+    <main className="flex min-h-0 flex-1 flex-col">
+      <Suspense fallback={<LessonSkeleton />}>
         <LearnTopicBody params={params} />
       </Suspense>
     </main>

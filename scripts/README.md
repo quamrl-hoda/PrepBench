@@ -25,7 +25,9 @@ The seed scripts read `.env.local` without printing the connection string.
 
 Re-running a command updates rows with the same slug. It does not delete rows you added by hand.
 
-Python, Java, SQL, and Data Structures and Algorithms have modules and topics. The other subject records are catalog entries only. They are not complete courses.
+Python, Java, SQL, and Data Structures and Algorithms have modules, topics, and a lesson for every published topic. Foundational topics in `src/data/curriculum/lessons` are full lessons: theory, code, expected output, mistakes, revision notes, and study questions. Later topics in those subjects stay concise. They are real lessons, and they do not claim a full walkthrough. The other subject records are catalog entries only. They are not complete courses.
+
+`npm run seed`, and the per-subject seed commands, upsert those lessons with the syllabus. Re-running a command updates the same topic slug, including a lesson that grew from concise to full.
 
 ## Checks
 
