@@ -9,7 +9,23 @@ import { getSubjects } from "@/lib/content";
 export const metadata = { title: "Dashboard" };
 
 export default function DashboardPage() {
-  const subjects = getSubjects().slice(0, 2);
+  const subjects = getSubjects().slice(0, 2).map((subject) => ({
+    card: {
+      slug: subject.slug,
+      title: subject.name,
+      description: subject.description,
+      categorySlug: subject.categoryId,
+      categoryName: "In progress",
+      difficulty: subject.difficulty,
+      estimatedDuration: `${subject.moduleCount} modules`,
+      moduleCount: subject.moduleCount,
+      topicCount: subject.topicCount,
+      tags: subject.tags,
+      hasCurriculum: subject.modules.length > 0,
+      order: 1,
+    },
+    href: `/subjects/${subject.slug}`,
+  }));
 
   return (
     <main className="flex flex-1 flex-col">
@@ -29,9 +45,9 @@ export default function DashboardPage() {
         <section>
           <h2 className="font-heading text-xl font-semibold">Continue learning</h2>
           <ul className="mt-6 grid gap-6 md:grid-cols-2">
-            {subjects.map((s) => (
-              <li key={s.id}>
-                <SubjectCard subject={s} />
+            {subjects.map((subject) => (
+              <li key={subject.card.slug}>
+                <SubjectCard subject={subject.card} href={subject.href} />
               </li>
             ))}
           </ul>

@@ -20,7 +20,7 @@ export type NavItem = {
 
 export const primaryNav: NavItem[] = [
   { href: "/explore", label: "Explore", icon: Search },
-  { href: "/categories", label: "Categories", icon: FolderTree },
+  { href: "/categories", label: "Courses", icon: FolderTree },
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/practice", label: "Practice", icon: BookOpen },
   { href: "/interview", label: "Interview", icon: MessageSquare },
@@ -44,7 +44,7 @@ export const footerColumns = [
     title: "Learn",
     links: [
       { href: "/explore", label: "Explore subjects" },
-      { href: "/categories", label: "Categories" },
+      { href: "/categories", label: "Courses" },
       { href: "/dashboard", label: "Student dashboard" },
     ],
   },

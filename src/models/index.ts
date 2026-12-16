@@ -1,1 +1,11 @@
-/** Mongoose models are exported from this module in Phase 2+. */
+export { CategoryModel } from "@/models/category";
+export { LessonModel } from "@/models/lesson";
+export { ModuleModel } from "@/models/module";
+export { SubjectModel } from "@/models/subject";
+export { TopicModel } from "@/models/topic";
+export { ExerciseModel } from "@/models/exercise";
+export { QuestionModel } from "@/models/question";
+export { QuizModel } from "@/models/quiz";
+export { TestCaseModel } from "@/models/test-case";
+export { SubmissionModel } from "@/models/submission";
+export { AssessmentResultModel } from "@/models/assessment-result";

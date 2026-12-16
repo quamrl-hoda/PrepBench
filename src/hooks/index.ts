@@ -1,1 +1,10 @@
-/** Client hooks are added here in Phase 2+. */
+"use client";
+
+export {
+  clearLearningData,
+  useBookmarks,
+  useCompletedTopics,
+  useLearningNotes,
+  useReadingPrefs,
+  useRecentTopics,
+} from "@/hooks/use-learning-store";

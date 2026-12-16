@@ -34,6 +34,12 @@ export async function connectToDatabase(): Promise<typeof mongoose> {
     });
   }
 
-  cache.conn = await cache.promise;
+  try {
+    cache.conn = await cache.promise;
+  } catch (error) {
+    cache.promise = null;
+    throw error;
+  }
+
   return cache.conn;
 }

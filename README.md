@@ -2,7 +2,9 @@
 
 **Learn. Practice. Prepare. Succeed.**
 
-PrepBench is a Next.js application for structured exam preparation. This repository currently contains **Phase 1 — project foundation** only (no study, practice, or account features yet).
+PrepBench is a Next.js application for structured learning. The public catalog is Category → Subject → Module → Topic → Lesson. Python, Java, SQL, and Data Structures and Algorithms ship with syllabi. Other technologies are catalog records until a syllabus is added. There is no login.
+
+Seed MongoDB with `npm run seed` after setting `MONGODB_URI`. See [scripts/README.md](./scripts/README.md). Without a database, the site serves the same bundled catalog.
 
 ## Stack
 

@@ -1,17 +1,23 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 
+import { SubjectOverview } from "@/components/curriculum/subject-overview";
 import { Container } from "@/components/shared/container";
 import { PageHeader } from "@/components/shared/page-header";
 import { Badge } from "@/components/ui/badge";
 import { LinkButton } from "@/components/shared/link-button";
 import { Progress } from "@/components/ui/progress";
+import { getCurriculumSnapshot } from "@/data/curriculum";
 import { getDefaultTopicId, getSubjectBySlug, getSubjects } from "@/lib/content";
+import { readSubject } from "@/services/curriculum";
 
 type Props = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
-  return getSubjects().map((subject) => ({ slug: subject.slug }));
+  const curriculum = getCurriculumSnapshot().subjects.map((subject) => ({ slug: subject.slug }));
+  const mock = getSubjects().map((subject) => ({ slug: subject.slug }));
+  return [...curriculum, ...mock];
 }
 
 export async function generateMetadata({ params }: Props) {
@@ -20,8 +26,11 @@ export async function generateMetadata({ params }: Props) {
   return { title: subject?.name ?? "Subject" };
 }
 
-export default async function SubjectOverviewPage({ params }: Props) {
+async function SubjectBody({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  const curriculum = await readSubject(slug);
+  if (curriculum.data) return <SubjectOverview subject={curriculum.data} />;
+
   const subject = getSubjectBySlug(slug);
   if (!subject) notFound();
 
@@ -81,5 +90,13 @@ export default async function SubjectOverviewPage({ params }: Props) {
         </section>
       </Container>
     </main>
+  );
+}
+
+export default function SubjectOverviewPage({ params }: Props) {
+  return (
+    <Suspense fallback={<div className="p-12 text-sm text-muted-foreground">Loading subject…</div>}>
+      <SubjectBody params={params} />
+    </Suspense>
   );
 }
