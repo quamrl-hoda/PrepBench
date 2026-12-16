@@ -32,13 +32,8 @@ const benefits = [
 export function HomeHero() {
   return (
     <div className="bg-background">
-      <Container className="pb-16 pt-10 sm:pb-20 sm:pt-14 lg:pb-24">
-        <span className="inline-flex items-center rounded-full bg-[#315DA8]/10 px-4 py-1.5 text-sm font-medium text-[#315DA8]">
-          <span className="mr-2 size-1.5 rounded-full bg-[#315DA8]" aria-hidden />
-          Learning &amp; Career Platform
-        </span>
-
-        <div className="mt-8 grid gap-10 lg:grid-cols-2 lg:gap-16 lg:pt-4">
+      <Container className="pb-16 pt-6 sm:pb-20 sm:pt-8 lg:pb-24">
+        <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
           <HeroHeading />
           <HeroDescription />
         </div>
