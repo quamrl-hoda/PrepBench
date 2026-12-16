@@ -1,4 +1,4 @@
-import { Clock, Star, Users } from "lucide-react";
+import { Binary, Braces, Clock, Layers, Star, Users } from "lucide-react";
 import Link from "next/link";
 
 import { Container } from "@/components/shared/container";
@@ -6,6 +6,12 @@ import { Card, CardContent } from "@/components/ui/card";
 import { landingCourses } from "@/data/mock/landing";
 import { cn } from "@/lib/utils";
 import type { LandingCourse } from "@/types/landing";
+
+const courseIcons = {
+  "lc-1": Braces,
+  "lc-2": Layers,
+  "lc-3": Binary,
+} as const;
 
 const chipTone: Record<LandingCourse["categoryTone"], string> = {
   sky: "bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300",
@@ -29,7 +35,9 @@ export function PopularCourses() {
         </div>
 
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-          {landingCourses.map((course) => (
+          {landingCourses.map((course) => {
+            const Icon = courseIcons[course.id as keyof typeof courseIcons] ?? Braces;
+            return (
             <Link key={course.id} href={`/subjects/${course.slug}`}>
               <Card className="h-full overflow-hidden border-border/80 shadow-sm transition-shadow hover:shadow-lg">
                 <div
@@ -38,7 +46,9 @@ export function PopularCourses() {
                     course.imageTone,
                   )}
                 >
-                  <div className="size-24 rounded-2xl bg-white/70 shadow-inner dark:bg-white/10" />
+                  <div className="flex size-24 items-center justify-center rounded-2xl bg-white/80 text-primary shadow-inner dark:bg-white/10">
+                    <Icon className="size-12" strokeWidth={1.25} />
+                  </div>
                 </div>
                 <CardContent className="space-y-3 pt-5">
                   <div className="flex flex-wrap items-center gap-2">
@@ -75,7 +85,8 @@ export function PopularCourses() {
                 </CardContent>
               </Card>
             </Link>
-          ))}
+          );
+          })}
         </div>
       </Container>
     </section>

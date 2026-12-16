@@ -6,6 +6,7 @@ import {
   BookMarked,
   CheckCircle2,
   FileQuestion,
+  ListTree,
   StickyNote,
 } from "lucide-react";
 import Link from "next/link";
@@ -13,6 +14,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
 import { SyllabusSidebar } from "@/components/learning/syllabus-sidebar";
+import { FormattedText } from "@/components/shared/formatted-text";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -23,6 +25,7 @@ import {
 } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
 import { getAdjacentTopics } from "@/lib/content";
+import { cn } from "@/lib/utils";
 import type { Subject, Topic } from "@/types/content";
 
 type TopicLearningShellProps = {
@@ -38,6 +41,7 @@ export function TopicLearningShell({
 }: TopicLearningShellProps) {
   const router = useRouter();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileSyllabusOpen, setMobileSyllabusOpen] = useState(false);
   const [completedIds, setCompletedIds] = useState<Set<string>>(
     () => new Set(["topic-js-types"]),
   );
@@ -54,29 +58,58 @@ export function TopicLearningShell({
     setCompletedIds((prevSet) => new Set(prevSet).add(topic.id));
   };
 
+  const syllabus = (
+    <SyllabusSidebar
+      subjectName={subject.name}
+      moduleCount={subject.moduleCount}
+      modules={subject.modules}
+      activeTopicId={topic.id}
+      completedIds={completedIds}
+      subjectSlug={subject.slug}
+      collapsed={sidebarCollapsed}
+      onToggleCollapsed={() => setSidebarCollapsed((v) => !v)}
+    />
+  );
+
   return (
     <div className="flex min-h-[calc(100vh-4rem)] flex-1 flex-col lg:flex-row">
-      <SyllabusSidebar
-        subjectName={subject.name}
-        moduleCount={subject.moduleCount}
-        modules={subject.modules}
-        activeTopicId={topic.id}
-        completedIds={completedIds}
-        subjectSlug={subject.slug}
-        collapsed={sidebarCollapsed}
-        onToggleCollapsed={() => setSidebarCollapsed((v) => !v)}
-      />
+      <div className="flex items-center justify-between gap-3 border-b border-border bg-muted/20 px-4 py-3 lg:hidden">
+        <div>
+          <p className="text-sm font-semibold leading-tight">{subject.name}</p>
+          <p className="text-xs text-muted-foreground">
+            {subject.moduleCount} modules
+          </p>
+        </div>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          onClick={() => setMobileSyllabusOpen((open) => !open)}
+        >
+          <ListTree className="size-4" />
+          {mobileSyllabusOpen ? "Hide syllabus" : "Syllabus"}
+        </Button>
+      </div>
+
+      <div
+        className={cn(
+          "lg:flex lg:shrink-0",
+          mobileSyllabusOpen ? "block" : "hidden lg:block",
+        )}
+      >
+        {syllabus}
+      </div>
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="border-b border-border bg-card/50 px-4 py-4 sm:px-6">
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem>
-                <BreadcrumbLink render={<Link href="/explore" />}>Explore</BreadcrumbLink>
+                <BreadcrumbLink href="/explore">Explore</BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
-                <BreadcrumbLink render={<Link href={`/subjects/${subject.slug}`} />}>
+                <BreadcrumbLink href={`/subjects/${subject.slug}`}>
                   {subject.name}
                 </BreadcrumbLink>
               </BreadcrumbItem>
@@ -130,15 +163,21 @@ export function TopicLearningShell({
 
         <article className="flex-1 px-4 py-6 sm:px-8">
           {panel === "content" && (
-            <div className="prose prose-neutral dark:prose-invert max-w-3xl">
+            <div className="max-w-3xl space-y-4">
               <p className="text-lg text-muted-foreground">{topic.summary}</p>
-              <p className="leading-relaxed">{topic.content}</p>
+              <p className="leading-relaxed text-foreground">
+                <FormattedText text={topic.content} />
+              </p>
             </div>
           )}
           {panel === "notes" && (
             <p className="max-w-2xl text-muted-foreground">
               Local notes placeholder — jot down ideas for this topic. Persisted
-              notes arrive in Phase 3.
+              notes arrive in Phase 3. See also{" "}
+              <Link href="/notes" className="font-medium text-primary hover:underline">
+                your notes library
+              </Link>
+              .
             </p>
           )}
           {panel === "revise" && (

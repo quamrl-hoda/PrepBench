@@ -4,6 +4,7 @@ import { ChevronDown, Search } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
+import { LinkButton } from "@/components/shared/link-button";
 import { Container } from "@/components/shared/container";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { Button } from "@/components/ui/button";
@@ -54,7 +55,11 @@ export function LandingHeader() {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-48">
               {exploreLinks.map((link) => (
-                <DropdownMenuItem key={link.href} render={<Link href={link.href} />}>
+                <DropdownMenuItem
+                  key={link.href}
+                  nativeButton={false}
+                  render={<Link href={link.href} />}
+                >
                   {link.label}
                 </DropdownMenuItem>
               ))}
@@ -92,15 +97,19 @@ export function LandingHeader() {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-52">
               {programLinks.map((link) => (
-                <DropdownMenuItem key={link.href} render={<Link href={link.href} />}>
+                <DropdownMenuItem
+                  key={link.href}
+                  nativeButton={false}
+                  render={<Link href={link.href} />}
+                >
                   {link.label}
                 </DropdownMenuItem>
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
-          <Button variant="ghost" render={<Link href="/categories" />}>
+          <LinkButton href="/categories" variant="ghost">
             Find your interest
-          </Button>
+          </LinkButton>
           <Button variant="outline" type="button">
             Log in
           </Button>

@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Container } from "@/components/shared/container";
 import { PageHeader } from "@/components/shared/page-header";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { LinkButton } from "@/components/shared/link-button";
 import { Progress } from "@/components/ui/progress";
 import { getDefaultTopicId, getSubjectBySlug, getSubjects } from "@/lib/content";
 
@@ -34,9 +34,9 @@ export default async function SubjectOverviewPage({ params }: Props) {
         title={subject.name}
         description={subject.description}
         actions={
-          <Button render={<Link href={`/learn/${subject.slug}/${firstTopic}`} />}>
+          <LinkButton href={`/learn/${subject.slug}/${firstTopic}`}>
             Continue learning
-          </Button>
+          </LinkButton>
         }
       />
       <Container className="space-y-10 py-10">

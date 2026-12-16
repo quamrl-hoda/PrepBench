@@ -1,8 +1,6 @@
 import { BarChart3, GraduationCap, Laptop, Trophy } from "lucide-react";
-import Link from "next/link";
-
+import { LinkButton } from "@/components/shared/link-button";
 import { Container } from "@/components/shared/container";
-import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
 
 export function HeroSection() {
@@ -23,13 +21,13 @@ export function HeroSection() {
             drills, and interview prep—so you learn with clarity and prepare with
             confidence.
           </p>
-          <Button
+          <LinkButton
+            href="/explore"
             size="lg"
             className="h-11 rounded-xl px-6 text-base shadow-md"
-            render={<Link href="/explore" />}
           >
             Explore subjects
-          </Button>
+          </LinkButton>
         </div>
 
         <div className="relative mx-auto w-full max-w-lg lg:max-w-none">
@@ -58,7 +56,7 @@ export function HeroSection() {
             </div>
           </div>
 
-          <div className="absolute top-1/3 -left-2 max-w-[220px] -translate-y-1/2 rounded-2xl border border-border/60 bg-card/95 p-4 shadow-lg backdrop-blur sm:-left-6">
+          <div className="absolute top-1/3 left-0 max-w-[220px] -translate-y-1/2 rounded-2xl border border-border/60 bg-card/95 p-4 shadow-lg backdrop-blur sm:left-2">
             <div className="flex gap-3">
               <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-sky-100 text-sky-600 dark:bg-sky-950 dark:text-sky-300">
                 <BarChart3 className="size-5" />

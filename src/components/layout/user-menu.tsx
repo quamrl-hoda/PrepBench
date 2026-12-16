@@ -48,7 +48,11 @@ export function UserMenu() {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         {accountNav.map((item) => (
-          <DropdownMenuItem key={item.href} render={<Link href={item.href} />}>
+          <DropdownMenuItem
+            key={item.href}
+            nativeButton={false}
+            render={<Link href={item.href} />}
+          >
             {item.label}
           </DropdownMenuItem>
         ))}

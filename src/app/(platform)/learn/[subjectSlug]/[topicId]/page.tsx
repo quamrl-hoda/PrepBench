@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 
 import { TopicLearningShell } from "@/components/learning/topic-learning-shell";
 import {
@@ -26,8 +27,13 @@ export async function generateMetadata({ params }: Props) {
   return { title: match?.topic.title ?? "Learn" };
 }
 
-export default async function LearnTopicPage({ params }: Props) {
-  const { subjectSlug, topicId } = await params;
+async function LearnTopicContent({
+  subjectSlug,
+  topicId,
+}: {
+  subjectSlug: string;
+  topicId: string;
+}) {
   const subject = getSubjectBySlug(subjectSlug);
   if (!subject) notFound();
 
@@ -35,12 +41,39 @@ export default async function LearnTopicPage({ params }: Props) {
   if (!match) notFound();
 
   return (
-    <div className="flex flex-1 flex-col">
-      <TopicLearningShell
-        subject={subject}
-        topic={match.topic}
-        moduleTitle={match.moduleTitle}
-      />
+    <TopicLearningShell
+      subject={subject}
+      topic={match.topic}
+      moduleTitle={match.moduleTitle}
+    />
+  );
+}
+
+async function LearnTopicLoader({
+  params,
+}: {
+  params: Promise<{ subjectSlug: string; topicId: string }>;
+}) {
+  const { subjectSlug, topicId } = await params;
+  return (
+    <LearnTopicContent subjectSlug={subjectSlug} topicId={topicId} />
+  );
+}
+
+function LearnTopicFallback() {
+  return (
+    <div className="flex flex-1 items-center justify-center p-12 text-muted-foreground">
+      Loading lesson…
     </div>
+  );
+}
+
+export default function LearnTopicPage({ params }: Props) {
+  return (
+    <main className="flex flex-1 flex-col">
+      <Suspense fallback={<LearnTopicFallback />}>
+        <LearnTopicLoader params={params} />
+      </Suspense>
+    </main>
   );
 }

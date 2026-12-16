@@ -1,10 +1,8 @@
-import Link from "next/link";
-
 import { Container } from "@/components/shared/container";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatCard } from "@/components/shared/stat-card";
 import { SubjectCard } from "@/components/shared/subject-card";
-import { Button } from "@/components/ui/button";
+import { LinkButton } from "@/components/shared/link-button";
 import { mockUser } from "@/data/mock/user";
 import { getSubjects } from "@/lib/content";
 
@@ -19,7 +17,7 @@ export default function DashboardPage() {
         eyebrow="Welcome back"
         title={`Hi, ${mockUser.name.split(" ")[0]}`}
         description={mockUser.headline}
-        actions={<Button render={<Link href="/explore" />}>Find a subject</Button>}
+        actions={<LinkButton href="/explore">Find a subject</LinkButton>}
       />
       <Container className="space-y-10 py-10">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
