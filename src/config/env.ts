@@ -12,6 +12,18 @@ export const serverEnv = {
   mongodbUri: readOptional("MONGODB_URI"),
 } as const;
 
+/** OpenAI-compatible chat API. A missing URL or key means interview evaluation is not configured. */
+export function getInterviewLlmConfig(): { url: string; apiKey: string; model: string } | null {
+  const url = readOptional("INTERVIEW_LLM_API_URL");
+  const apiKey = readOptional("INTERVIEW_LLM_API_KEY");
+  if (!url || !apiKey) return null;
+  return {
+    url: url.replace(/\/$/, ""),
+    apiKey,
+    model: readOptional("INTERVIEW_LLM_MODEL") ?? "gpt-4o-mini",
+  };
+}
+
 /** Judge0 credentials stay on the server. A missing URL means execution is not configured. */
 export function getJudge0Config(): { url: string; apiKey?: string; apiHost?: string } | null {
   const url = readOptional("JUDGE0_API_URL");

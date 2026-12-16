@@ -64,21 +64,6 @@ export interface InterviewPack {
   difficulty: Difficulty;
 }
 
-export interface RoadmapStep {
-  id: string;
-  title: string;
-  description: string;
-  durationWeeks: number;
-}
-
-export interface CareerRoadmap {
-  id: string;
-  slug: string;
-  title: string;
-  description: string;
-  steps: RoadmapStep[];
-}
-
 export interface UserProfile {
   id: string;
   name: string;
@@ -103,20 +88,4 @@ export interface BookmarkItem {
   title: string;
   href: string;
   savedAt: string;
-}
-
-export interface AdminMetric {
-  id: string;
-  label: string;
-  value: string;
-  change: string;
-  trend: "up" | "down" | "neutral";
-}
-
-export interface AdminRow {
-  id: string;
-  name: string;
-  status: string;
-  role: string;
-  lastActive: string;
 }

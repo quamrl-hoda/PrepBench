@@ -22,6 +22,7 @@ export function AssessmentPlayer({
   resultHref,
   retryHref,
   passingMarks,
+  historySlug,
 }: {
   title: string;
   questions: PublicQuestion[];
@@ -32,6 +33,7 @@ export function AssessmentPlayer({
   resultHref: string;
   retryHref: string;
   passingMarks?: number;
+  historySlug?: string;
 }) {
   const router = useRouter();
   const store = usePracticeStore();
@@ -48,7 +50,10 @@ export function AssessmentPlayer({
   useEffect(() => {
     if (!timed || remaining == null) return;
     if (remaining <= 0) return;
-    const timer = window.setTimeout(() => setRemaining((value) => (value == null ? value : value - 1)), 1000);
+    const timer = window.setTimeout(
+      () => setRemaining((value) => (value == null ? value : value - 1)),
+      1000,
+    );
     return () => window.clearTimeout(timer);
   }, [remaining, timed]);
 
@@ -64,20 +69,34 @@ export function AssessmentPlayer({
   );
 
   if (!question) {
-    return <p className="text-sm text-muted-foreground">No questions match this practice set.</p>;
+    return (
+      <p className="text-sm text-muted-foreground">
+        No questions match this practice set.
+      </p>
+    );
   }
 
   async function gradeCurrent() {
     if (timed) return;
+    if (!hasResponse(responses[question.slug])) {
+      setError("Enter an answer before checking it.");
+      return;
+    }
     setBusy(true);
     setError("");
     try {
       const response = await fetch("/api/practice/grade", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ answers: [{ slug: question.slug, response: responses[question.slug] ?? "" }] }),
+        body: JSON.stringify({
+          answers: [{ slug: question.slug, response: responses[question.slug] ?? "" }],
+        }),
       });
-      const body = (await response.json()) as { ok: boolean; data?: { results: GradeResult[] }; error?: { message: string } };
+      const body = (await response.json()) as {
+        ok: boolean;
+        data?: { results: GradeResult[] };
+        error?: { message: string };
+      };
       const result = body.data?.results[0];
       if (!body.ok || !result) {
         setError(body.error?.message ?? "The answer could not be checked.");
@@ -108,7 +127,10 @@ export function AssessmentPlayer({
     setBusy(true);
     setError("");
     try {
-      const answers = questions.map((item) => ({ slug: item.slug, response: responses[item.slug] ?? "" }));
+      const answers = questions.map((item) => ({
+        slug: item.slug,
+        response: responses[item.slug] ?? "",
+      }));
       const response = await fetch(submitAllUrl ?? "/api/practice/grade", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -119,7 +141,10 @@ export function AssessmentPlayer({
       });
       const body = (await response.json()) as {
         ok: boolean;
-        data?: StoredAssessment & { results: GradeResult[]; quiz?: { title: string; passingMarks: number } };
+        data?: StoredAssessment & {
+          results: GradeResult[];
+          quiz?: { title: string; passingMarks: number };
+        };
         error?: { message: string };
       };
       if (!body.ok || !body.data) {
@@ -136,9 +161,13 @@ export function AssessmentPlayer({
         correctCount: data.correctCount,
         incorrectCount: data.incorrectCount,
         accuracy: data.accuracy,
-        timeTakenSeconds: data.timeTakenSeconds ?? Math.max(0, Math.round((Date.now() - started) / 1000)),
+        timeTakenSeconds:
+          data.timeTakenSeconds ??
+          Math.max(0, Math.round((Date.now() - started) / 1000)),
         passingMarks: data.passingMarks ?? data.quiz?.passingMarks ?? passingMarks,
-        passed: data.passed ?? (passingMarks == null ? undefined : data.score >= passingMarks),
+        passed:
+          data.passed ??
+          (passingMarks == null ? undefined : data.score >= passingMarks),
         topicPerformance: data.topicPerformance,
         weakTopics: data.weakTopics,
         results: data.results,
@@ -148,7 +177,7 @@ export function AssessmentPlayer({
       store.addHistory({
         id: `${resultStorageKey}-${Date.now()}`,
         kind: submitAllUrl ? "quiz" : "mcq",
-        slug: title,
+        slug: historySlug ?? title,
         title,
         score: stored.score,
         total: stored.totalMarks,
@@ -156,16 +185,21 @@ export function AssessmentPlayer({
         at: new Date().toISOString(),
       });
       store.addAttempts(
-        stored.results.map((result) => ({
-          slug: result.slug,
-          subjectSlug: result.subjectSlug,
-          subjectTitle: result.subjectTitle,
-          topicSlug: result.topicSlug,
-          topicTitle: result.topicTitle,
-          difficulty: result.difficulty,
-          correct: result.correct,
-          at: new Date().toISOString(),
-        })),
+        stored.results.flatMap((result) => {
+          if (!hasResponse(responses[result.slug])) return [];
+          return [
+            {
+              slug: result.slug,
+              subjectSlug: result.subjectSlug,
+              subjectTitle: result.subjectTitle,
+              topicSlug: result.topicSlug,
+              topicTitle: result.topicTitle,
+              difficulty: result.difficulty,
+              correct: result.correct,
+              at: new Date().toISOString(),
+            },
+          ];
+        }),
       );
       router.push(resultHref);
     } catch {
@@ -175,7 +209,9 @@ export function AssessmentPlayer({
   }
 
   const clock =
-    remaining == null ? null : `${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, "0")}`;
+    remaining == null
+      ? null
+      : `${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, "0")}`;
 
   return (
     <div className="grid gap-8 lg:grid-cols-[16rem_minmax(0,1fr)]">
@@ -189,7 +225,11 @@ export function AssessmentPlayer({
           review={review}
           onSelect={setIndex}
         />
-        <Button type="button" variant="outline" onClick={() => store.toggleBookmark(question.slug)}>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => store.toggleBookmark(question.slug)}
+        >
           {store.bookmarks.includes(question.slug) ? "Bookmarked" : "Bookmark"}
         </Button>
       </aside>
@@ -198,14 +238,23 @@ export function AssessmentPlayer({
           index={index}
           total={questions.length}
           question={question}
-          response={responses[question.slug] ?? (question.questionType === "multiple" ? [] : "")}
+          response={
+            responses[question.slug] ?? (question.questionType === "multiple" ? [] : "")
+          }
           revealed={!timed && Boolean(grades[question.slug])}
           grade={grades[question.slug] ?? null}
-          onChange={(response) => setResponses((current) => ({ ...current, [question.slug]: response }))}
+          onChange={(response) =>
+            setResponses((current) => ({ ...current, [question.slug]: response }))
+          }
         />
         {error ? <p className="text-sm text-destructive">{error}</p> : null}
         <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="outline" disabled={index === 0} onClick={() => setIndex((value) => value - 1)}>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={index === 0}
+            onClick={() => setIndex((value) => value - 1)}
+          >
             Previous
           </Button>
           <Button
@@ -219,11 +268,24 @@ export function AssessmentPlayer({
           <Button
             type="button"
             variant="outline"
-            onClick={() => setReview((current) => current.map((item, itemIndex) => (itemIndex === index ? !item : item)))}
+            onClick={() =>
+              setReview((current) =>
+                current.map((item, itemIndex) => (itemIndex === index ? !item : item)),
+              )
+            }
           >
             {review[index] ? "Unmark review" : "Mark for review"}
           </Button>
-          <Button type="button" variant="ghost" onClick={() => setResponses((current) => ({ ...current, [question.slug]: question.questionType === "multiple" ? [] : "" }))}>
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() =>
+              setResponses((current) => ({
+                ...current,
+                [question.slug]: question.questionType === "multiple" ? [] : "",
+              }))
+            }
+          >
             Clear answer
           </Button>
           {timed ? null : (
@@ -236,7 +298,9 @@ export function AssessmentPlayer({
           </Button>
         </div>
         {timed ? (
-          <p className="text-sm text-muted-foreground">Answers and explanations stay hidden until you submit.</p>
+          <p className="text-sm text-muted-foreground">
+            Answers and explanations stay hidden until you submit.
+          </p>
         ) : null}
       </div>
     </div>
