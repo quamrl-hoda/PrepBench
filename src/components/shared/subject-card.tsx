@@ -10,46 +10,42 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
-import type { Subject } from "@/types/content";
+import type { SubjectListItem } from "@/types/curriculum";
 
 type SubjectCardProps = {
-  subject: Subject;
+  subject: SubjectListItem;
+  href?: string;
 };
 
-export function SubjectCard({ subject }: SubjectCardProps) {
+export function SubjectCard({ subject, href }: SubjectCardProps) {
   return (
     <Card className="flex h-full flex-col shadow-sm transition-shadow hover:shadow-md">
       <CardHeader>
         <div className="flex flex-wrap gap-2">
-          {subject.tags.slice(0, 2).map((tag) => (
-            <Badge key={tag} variant="secondary">
-              {tag}
-            </Badge>
-          ))}
+          <Badge variant="secondary">{subject.categoryName}</Badge>
+          <Badge variant="outline" className="capitalize">
+            {subject.difficulty}
+          </Badge>
         </div>
-        <CardTitle className="text-xl">{subject.name}</CardTitle>
+        <CardTitle className="text-xl">{subject.title}</CardTitle>
         <CardDescription>{subject.description}</CardDescription>
       </CardHeader>
-      <CardContent className="flex-1 space-y-3">
-        <p className="text-sm text-muted-foreground">
-          {subject.moduleCount} modules · {subject.topicCount} topics ·{" "}
-          <span className="capitalize">{subject.difficulty}</span>
+      <CardContent className="flex-1 space-y-2 text-sm text-muted-foreground">
+        <p>
+          {subject.moduleCount} modules · {subject.topicCount} topics · {subject.estimatedDuration}
         </p>
-        <div className="space-y-2">
-          <div className="flex justify-between text-xs text-muted-foreground">
-            <span>Progress</span>
-            <span>{subject.progressPercent}%</span>
-          </div>
-          <Progress value={subject.progressPercent} />
-        </div>
+        {subject.hasCurriculum ? (
+          <p>Structured syllabus available.</p>
+        ) : (
+          <p>Catalog entry. A full syllabus is not published for this subject yet.</p>
+        )}
       </CardContent>
       <CardFooter>
         <Link
-          href={`/subjects/${subject.slug}`}
+          href={href ?? `/learn/${subject.slug}`}
           className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
         >
-          View subject <ArrowRight className="size-4" />
+          Explore <ArrowRight className="size-4" />
         </Link>
       </CardFooter>
     </Card>

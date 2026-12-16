@@ -1,4 +1,18 @@
-import { Binary, Briefcase, Code, Network } from "lucide-react";
+import {
+  Binary,
+  Brain,
+  Briefcase,
+  Cloud,
+  Code,
+  Code2,
+  Cpu,
+  Database,
+  LineChart,
+  Monitor,
+  Network,
+  Server,
+  Smartphone,
+} from "lucide-react";
 import Link from "next/link";
 
 import {
@@ -15,6 +29,15 @@ const iconMap = {
   binary: Binary,
   network: Network,
   briefcase: Briefcase,
+  Code2,
+  Monitor,
+  Server,
+  Database,
+  Brain,
+  LineChart,
+  Cloud,
+  Cpu,
+  Smartphone,
 } as const;
 
 type CategoryCardProps = {
@@ -42,6 +65,7 @@ export function CategoryCard({ category, className }: CategoryCardProps) {
           <p className="text-sm text-muted-foreground">
             {category.subjectCount} subjects
           </p>
+          <p className="text-sm font-medium text-primary">Explore</p>
         </CardHeader>
       </Card>
     </Link>
