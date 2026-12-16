@@ -23,6 +23,7 @@ The seed scripts read `.env.local` without printing the connection string.
 | `npm run seed:dsa` | Data Structures and Algorithms curriculum |
 | `npm run seed` | Categories, all subject records, and the four syllabi |
 | `npm run seed:practice` | Exercises, test cases, questions, and quizzes. Seed the four syllabi first so subject and topic ids exist. |
+| `npm run seed:interview` | Interview categories, questions, and roles. Seed subjects first so a question can store a subject id. HR questions have no subject id. |
 
 Re-running a command updates rows with the same slug. It does not delete rows you added by hand.
 
