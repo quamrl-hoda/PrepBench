@@ -17,6 +17,7 @@
     "seed:dsa": "tsx scripts/seed-dsa.ts",
     "seed:practice": "tsx scripts/seed-practice.ts",
     "seed:interview": "tsx scripts/seed-interview.ts",
+    "seed:roadmaps": "tsx scripts/seed-roadmaps.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

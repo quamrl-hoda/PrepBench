@@ -64,21 +64,6 @@ export interface InterviewPack {
   difficulty: Difficulty;
 }
 
-export interface RoadmapStep {
-  id: string;
-  title: string;
-  description: string;
-  durationWeeks: number;
-}
-
-export interface CareerRoadmap {
-  id: string;
-  slug: string;
-  title: string;
-  description: string;
-  steps: RoadmapStep[];
-}
-
 export interface UserProfile {
   id: string;
   name: string;

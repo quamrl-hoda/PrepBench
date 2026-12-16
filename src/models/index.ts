@@ -12,3 +12,4 @@ export { AssessmentResultModel } from "@/models/assessment-result";
 export { InterviewQuestionModel } from "@/models/interview-question";
 export { InterviewCategoryModel } from "@/models/interview-category";
 export { InterviewRoleModel } from "@/models/interview-role";
+export { CareerRoadmapModel } from "@/models/career-roadmap";

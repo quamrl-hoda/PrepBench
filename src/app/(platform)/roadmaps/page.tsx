@@ -1,42 +1,94 @@
+import { Suspense } from "react";
+
+import { CareerRoadmapDashboard } from "@/components/roadmap/career-roadmap-dashboard";
 import { Container } from "@/components/shared/container";
 import { PageHeader } from "@/components/shared/page-header";
-import { careerRoadmaps } from "@/data/mock/roadmaps";
+import {
+  durationBuckets,
+  skillsInUse,
+  type RoadmapListQuery,
+} from "@/services/roadmap-query";
+import { readRoadmapHome } from "@/services/roadmap";
 
 export const metadata = { title: "Career roadmaps" };
 
-export default function RoadmapsPage() {
+type Search = {
+  q?: string;
+  category?: string;
+  difficulty?: string;
+  beginner?: string;
+  duration?: string;
+  skill?: string;
+  sort?: string;
+};
+
+function parseQuery(raw: Search): RoadmapListQuery {
+  const difficulty =
+    raw.difficulty === "beginner" ||
+    raw.difficulty === "intermediate" ||
+    raw.difficulty === "advanced"
+      ? raw.difficulty
+      : undefined;
+  const duration =
+    raw.duration === "under-40" ||
+    raw.duration === "40-to-80" ||
+    raw.duration === "over-80"
+      ? raw.duration
+      : undefined;
+  const sort =
+    raw.sort === "alpha" || raw.sort === "recent" || raw.sort === "short"
+      ? raw.sort
+      : undefined;
+  return {
+    q: raw.q,
+    category: raw.category,
+    difficulty,
+    beginner: raw.beginner === "1",
+    duration,
+    skill: raw.skill,
+    sort,
+  };
+}
+
+async function RoadmapBody({ searchParams }: { searchParams: Promise<Search> }) {
+  const query = parseQuery(await searchParams);
+  const home = await readRoadmapHome(query);
+  return (
+    <Container className="py-8">
+      <CareerRoadmapDashboard
+        query={query}
+        categories={home.categories}
+        catalog={home.catalog}
+        roadmaps={home.roadmaps}
+        all={home.all}
+        skills={skillsInUse(home.all)}
+        durations={durationBuckets(home.all)}
+      />
+    </Container>
+  );
+}
+
+export default function RoadmapsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Search>;
+}) {
   return (
     <main className="flex flex-1 flex-col">
       <PageHeader
-        eyebrow="Pathways"
+        eyebrow="Paths"
         title="Career roadmaps"
-        description="Step-by-step skill plans with estimated timelines—UI only in Phase 2."
+        description="Seven stages, linked only to lessons, exercises, and questions that are already published. Progress stays on this browser and is not synchronized across devices."
       />
-      <Container className="space-y-10 py-10">
-        {careerRoadmaps.map((roadmap) => (
-          <section
-            key={roadmap.id}
-            className="rounded-2xl border border-border bg-card p-6 shadow-sm"
-          >
-            <h2 className="font-heading text-xl font-semibold">{roadmap.title}</h2>
-            <p className="mt-2 max-w-2xl text-muted-foreground">{roadmap.description}</p>
-            <ol className="mt-6 space-y-4 border-l border-primary/30 pl-6">
-              {roadmap.steps.map((step, i) => (
-                <li key={step.id} className="relative">
-                  <span className="absolute -left-[1.65rem] flex size-6 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
-                    {i + 1}
-                  </span>
-                  <p className="font-medium">{step.title}</p>
-                  <p className="text-sm text-muted-foreground">{step.description}</p>
-                  <p className="text-xs text-muted-foreground">
-                    ~{step.durationWeeks} weeks
-                  </p>
-                </li>
-              ))}
-            </ol>
-          </section>
-        ))}
-      </Container>
+      <Suspense
+        fallback={
+          <Container className="py-8 text-sm text-muted-foreground">
+            Loading roadmaps…
+          </Container>
+        }
+      >
+        <RoadmapBody searchParams={searchParams} />
+      </Suspense>
     </main>
   );
 }

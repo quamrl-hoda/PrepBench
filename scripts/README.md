@@ -13,17 +13,18 @@ The seed scripts read `.env.local` without printing the connection string.
 
 ## Commands
 
-| Command | What it upserts |
-| --- | --- |
-| `npm run seed:categories` | The nine technology categories |
-| `npm run seed:subjects` | Categories and every subject record, without syllabi |
-| `npm run seed:python` | Python subject, modules, topics, and lessons |
-| `npm run seed:java` | Java curriculum |
-| `npm run seed:sql` | SQL curriculum |
-| `npm run seed:dsa` | Data Structures and Algorithms curriculum |
-| `npm run seed` | Categories, all subject records, and the four syllabi |
-| `npm run seed:practice` | Exercises, test cases, questions, and quizzes. Seed the four syllabi first so subject and topic ids exist. |
-| `npm run seed:interview` | Interview categories, questions, and roles. Seed subjects first so a question can store a subject id. HR questions have no subject id. |
+| Command                   | What it upserts                                                                                                                        |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run seed:categories` | The nine technology categories                                                                                                         |
+| `npm run seed:subjects`   | Categories and every subject record, without syllabi                                                                                   |
+| `npm run seed:python`     | Python subject, modules, topics, and lessons                                                                                           |
+| `npm run seed:java`       | Java curriculum                                                                                                                        |
+| `npm run seed:sql`        | SQL curriculum                                                                                                                         |
+| `npm run seed:dsa`        | Data Structures and Algorithms curriculum                                                                                              |
+| `npm run seed`            | Categories, all subject records, and the four syllabi                                                                                  |
+| `npm run seed:practice`   | Exercises, test cases, questions, and quizzes. Seed the four syllabi first so subject and topic ids exist.                             |
+| `npm run seed:interview`  | Interview categories, questions, and roles. Seed subjects first so a question can store a subject id. HR questions have no subject id. |
+| `npm run seed:roadmaps`   | Published career roadmaps, including stages and project briefs. Re-running updates the same slug.                                      |
 
 Re-running a command updates rows with the same slug. It does not delete rows you added by hand.
 
