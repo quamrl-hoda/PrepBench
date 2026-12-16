@@ -13,3 +13,6 @@ export { InterviewQuestionModel } from "@/models/interview-question";
 export { InterviewCategoryModel } from "@/models/interview-category";
 export { InterviewRoleModel } from "@/models/interview-role";
 export { CareerRoadmapModel } from "@/models/career-roadmap";
+export { AdminUserModel } from "@/models/admin-user";
+export { AdminSessionModel } from "@/models/admin-session";
+export { AdminActivityModel } from "@/models/admin-activity";

@@ -89,19 +89,3 @@ export interface BookmarkItem {
   href: string;
   savedAt: string;
 }
-
-export interface AdminMetric {
-  id: string;
-  label: string;
-  value: string;
-  change: string;
-  trend: "up" | "down" | "neutral";
-}
-
-export interface AdminRow {
-  id: string;
-  name: string;
-  status: string;
-  role: string;
-  lastActive: string;
-}

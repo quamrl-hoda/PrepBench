@@ -32,6 +32,24 @@ Python, Java, SQL, and Data Structures and Algorithms have modules, topics, and 
 
 `npm run seed`, and the per-subject seed commands, upsert those lessons with the syllabus. Re-running a command updates the same topic slug, including a lesson that grew from concise to full.
 
+## Staff admin
+
+The site does not create an admin when it starts, and it does not read `ADMIN_EMAIL` or `ADMIN_PASSWORD`. Run this once against the same `MONGODB_URI` the site uses:
+
+```bash
+ADMIN_EMAIL=admin@example.com ADMIN_PASSWORD='temporary-password' npm run admin:create
+```
+
+The command stops if any admin already exists. The password is temporary. The first sign-in at `/admin/login` asks for a new one before the staff home, users, or settings open.
+
+To replace a lost password without creating another account:
+
+```bash
+ADMIN_EMAIL=admin@example.com ADMIN_PASSWORD='another-temporary-password' npm run admin:recover
+```
+
+Recovery signs that account out and requires a password change. It does not print the password. A super admin adds content editors from `/admin/users` after their own password has been changed. There is no public registration page.
+
 ## Checks
 
 ```bash
