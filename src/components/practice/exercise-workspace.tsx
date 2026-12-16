@@ -12,7 +12,9 @@ import type { ExerciseRunReport, PublicExercise } from "@/types/practice";
 
 export function ExerciseWorkspace({ exercise }: { exercise: PublicExercise }) {
   const store = usePracticeStore();
-  const language = exercise.languages.includes(store.language) ? store.language : (exercise.languages[0] ?? "python");
+  const language = exercise.languages.includes(store.language)
+    ? store.language
+    : (exercise.languages[0] ?? "python");
   const draftKey = `${exercise.slug}:${language}`;
   const starter = exercise.starterCode[language] ?? "";
   const [code, setCode] = useState<string | null>(null);
@@ -29,7 +31,9 @@ export function ExerciseWorkspace({ exercise }: { exercise: PublicExercise }) {
   }, [exercise.slug, rememberExercise]);
 
   const executable = useMemo(
-    () => practiceLanguages.some((item) => item.id === language && item.executable) && exercise.scored,
+    () =>
+      practiceLanguages.some((item) => item.id === language && item.executable) &&
+      exercise.scored,
     [exercise.scored, language],
   );
 
@@ -45,7 +49,11 @@ export function ExerciseWorkspace({ exercise }: { exercise: PublicExercise }) {
           stdin: path === "run" && customInput.trim() ? customInput : undefined,
         }),
       });
-      const body = (await response.json()) as { ok: boolean; data?: ExerciseRunReport; error?: { message: string } };
+      const body = (await response.json()) as {
+        ok: boolean;
+        data?: ExerciseRunReport;
+        error?: { message: string };
+      };
       if (!body.ok || !body.data) {
         setReport({
           verdict: "execution_failed",
@@ -57,8 +65,9 @@ export function ExerciseWorkspace({ exercise }: { exercise: PublicExercise }) {
         return;
       }
       setReport(body.data);
-      if (path === "submit" && body.data.verdict === "accepted") {
-        markSolved(exercise.slug);
+      if (path === "submit" && body.data.verdict !== "execution_failed") {
+        const accepted = body.data.verdict === "accepted";
+        if (accepted) markSolved(exercise.slug);
         addHistory({
           id: `${exercise.slug}-${Date.now()}`,
           kind: "exercise",
@@ -66,8 +75,12 @@ export function ExerciseWorkspace({ exercise }: { exercise: PublicExercise }) {
           title: exercise.title,
           score: body.data.passed,
           total: body.data.total,
-          accuracy: body.data.total === 0 ? 0 : Math.round((body.data.passed / body.data.total) * 100),
+          accuracy:
+            body.data.total === 0
+              ? 0
+              : Math.round((body.data.passed / body.data.total) * 100),
           at: new Date().toISOString(),
+          accepted,
         });
       }
     } catch {

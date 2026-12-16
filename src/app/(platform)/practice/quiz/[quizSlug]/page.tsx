@@ -34,6 +34,7 @@ async function QuizBody({ params }: { params: Promise<{ quizSlug: string }> }) {
         resultHref={`/practice/quiz/${quiz.slug}/result`}
         retryHref={`/practice/quiz/${quiz.slug}`}
         passingMarks={quiz.passingMarks}
+        historySlug={quiz.slug}
       />
     </Container>
   );

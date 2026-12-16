@@ -12,6 +12,7 @@ import { useInterviewStore } from "@/hooks/use-interview-store";
 import { useCompletedTopics } from "@/hooks/use-learning-store";
 import { usePracticeStore } from "@/hooks/use-practice-store";
 import { useRoadmapStore } from "@/hooks/use-roadmap-store";
+import { recordActivity } from "@/lib/dashboard/activity-log";
 import { completionStats, recommendNext } from "@/services/roadmap-query";
 import type { CareerRoadmapRecord } from "@/types/roadmap";
 
@@ -80,14 +81,23 @@ export function RoadmapDetail({ roadmap }: { roadmap: CareerRoadmapRecord }) {
             stage={stage}
             done={checks}
             onToggle={(id) => store.toggleCheck(roadmap.slug, id)}
-            onStage={(complete) =>
+            onStage={(complete) => {
               store.setStageChecks(
                 roadmap.slug,
                 stage.slug,
                 stage.checklist.map((item) => item.id),
                 complete,
-              )
-            }
+              );
+              if (complete) {
+                recordActivity({
+                  kind: "roadmap-stage",
+                  ref: `${roadmap.slug}:${stage.slug}`,
+                  title: `${roadmap.title}: ${stage.title}`,
+                  href: `/roadmaps/${roadmap.slug}#${stage.slug}`,
+                  at: new Date().toISOString(),
+                });
+              }
+            }}
             onVisit={() => store.visitStage(roadmap.slug, stage.slug)}
           />
         ))}
@@ -104,7 +114,19 @@ export function RoadmapDetail({ roadmap }: { roadmap: CareerRoadmapRecord }) {
               key={project.slug}
               project={project}
               done={doneProjects.includes(project.slug)}
-              onToggle={() => store.toggleProject(roadmap.slug, project.slug)}
+              onToggle={() => {
+                const marking = !doneProjects.includes(project.slug);
+                store.toggleProject(roadmap.slug, project.slug);
+                if (marking) {
+                  recordActivity({
+                    kind: "roadmap-project",
+                    ref: `${roadmap.slug}:${project.slug}`,
+                    title: project.name,
+                    href: `/roadmaps/${roadmap.slug}`,
+                    at: new Date().toISOString(),
+                  });
+                }
+              }}
             />
           ))}
         </div>

@@ -180,6 +180,7 @@ export function useRoadmapStore() {
     },
     [patch],
   );
+  const clearRoadmaps = useCallback(() => write(empty), []);
   const resetRoadmap = useCallback(
     (slug: string) => {
       patch((current) => ({
@@ -201,5 +202,6 @@ export function useRoadmapStore() {
     saveNote,
     visitStage,
     resetRoadmap,
+    clearRoadmaps,
   };
 }

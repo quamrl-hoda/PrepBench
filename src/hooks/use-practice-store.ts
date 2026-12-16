@@ -22,6 +22,8 @@ export type PracticeHistoryItem = {
   total: number;
   accuracy: number;
   at: string;
+  /** Exercise rows written before this field existed were accepted submissions. */
+  accepted?: boolean;
 };
 
 type State = {
@@ -85,7 +87,11 @@ function readState(): State {
   };
 }
 
-function read<T>(key: keyof typeof storageKeys, fallback: T, check: (value: unknown) => value is T): T {
+function read<T>(
+  key: keyof typeof storageKeys,
+  fallback: T,
+  check: (value: unknown) => value is T,
+): T {
   try {
     const raw = window.localStorage.getItem(storageKeys[key]);
     if (!raw) return fallback;
@@ -114,7 +120,9 @@ function isDrafts(value: unknown): value is Record<string, string> {
 }
 
 function isAttempts(value: unknown): value is PracticeAttempt[] {
-  return Array.isArray(value) && value.every((item) => item && typeof item.slug === "string");
+  return (
+    Array.isArray(value) && value.every((item) => item && typeof item.slug === "string")
+  );
 }
 
 let hydrated = false;
@@ -143,19 +151,28 @@ function subscribe(listener: () => void) {
 }
 
 function write(key: keyof typeof storageKeys, value: unknown) {
-  window.localStorage.setItem(storageKeys[key], typeof value === "string" ? value : JSON.stringify(value));
+  window.localStorage.setItem(
+    storageKeys[key],
+    typeof value === "string" ? value : JSON.stringify(value),
+  );
   emit();
 }
 
 export function usePracticeStore() {
   const state = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
-  const setLanguage = useCallback((language: string) => write("language", language), []);
+  const setLanguage = useCallback(
+    (language: string) => write("language", language),
+    [],
+  );
   const saveDraft = useCallback((key: string, code: string) => {
     const drafts = { ...readState().drafts, [key]: code };
     write("drafts", drafts);
   }, []);
-  const rememberExercise = useCallback((slug: string) => write("lastExercise", slug), []);
+  const rememberExercise = useCallback(
+    (slug: string) => write("lastExercise", slug),
+    [],
+  );
   const markSolved = useCallback((slug: string) => {
     const solved = new Set(readState().solved);
     solved.add(slug);
