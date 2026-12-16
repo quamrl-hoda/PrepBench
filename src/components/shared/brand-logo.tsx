@@ -13,7 +13,7 @@ export function BrandLogo({ className }: BrandLogoProps) {
     <Link
       href="/"
       className={cn(
-        "shrink-0 font-heading text-xl font-bold tracking-tight text-primary sm:text-2xl",
+        "shrink-0 font-heading text-xl font-bold tracking-tight text-[#315DA8] sm:text-2xl",
         className,
       )}
     >
