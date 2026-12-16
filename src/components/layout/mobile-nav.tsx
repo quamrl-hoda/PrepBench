@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 
-import { Logo } from "@/components/shared/logo";
+import { BrandLogo } from "@/components/shared/brand-logo";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { Button } from "@/components/ui/button";
 import {
@@ -60,7 +60,7 @@ export function MobileNav() {
         >
           <SheetHeader>
             <SheetTitle className="sr-only">Navigation</SheetTitle>
-            <Logo />
+            <BrandLogo className="text-lg sm:text-xl" />
           </SheetHeader>
           <div className="mt-8 flex flex-col gap-6 overflow-y-auto pb-6">
             {sections.map((section) => (

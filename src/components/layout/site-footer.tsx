@@ -1,17 +1,16 @@
 import Link from "next/link";
 
 import { Container } from "@/components/shared/container";
-import { Separator } from "@/components/ui/separator";
 import { footerColumns } from "@/config/navigation";
 import { siteConfig } from "@/config/site";
 
 export function SiteFooter() {
   return (
-    <footer className="mt-auto border-t border-border bg-muted/30">
-      <Container className="py-10">
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <p className="font-heading text-lg font-bold text-primary">
+    <footer className="mt-auto border-t border-border bg-card">
+      <Container className="py-12">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="lg:col-span-1">
+            <p className="font-heading text-xl font-bold text-primary">
               {siteConfig.name}
             </p>
             <p className="mt-2 text-sm text-muted-foreground">{siteConfig.tagline}</p>
@@ -34,9 +33,8 @@ export function SiteFooter() {
             </div>
           ))}
         </div>
-        <Separator className="my-8" />
-        <p className="text-center text-xs text-muted-foreground">
-          © {siteConfig.name}. Phase 2 UI — mock data only, no live auth or database.
+        <p className="mt-10 border-t border-border pt-6 text-center text-xs text-muted-foreground">
+          © {siteConfig.name}. UI preview — authentication ships in a later phase.
         </p>
       </Container>
     </footer>

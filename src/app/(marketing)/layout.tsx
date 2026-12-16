@@ -1,5 +1,5 @@
-import { LandingFooter } from "@/components/landing/landing-footer";
-import { LandingHeader } from "@/components/landing/landing-header";
+import { PrepBenchHeader } from "@/components/layout/prepbench-header";
+import { SiteFooter } from "@/components/layout/site-footer";
 
 export default function MarketingLayout({
   children,
@@ -8,9 +8,9 @@ export default function MarketingLayout({
 }) {
   return (
     <div className="flex min-h-full flex-col bg-background">
-      <LandingHeader />
+      <PrepBenchHeader />
       <div className="flex flex-1 flex-col">{children}</div>
-      <LandingFooter />
+      <SiteFooter />
     </div>
   );
 }
